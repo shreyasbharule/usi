@@ -2,9 +2,9 @@
   "source": "ORCID + Crossref + Google Scholar",
   "orcid": "0000-0002-9507-1279",
   "google_scholar_id": "cvEv8M4AAAAJ",
-  "generated_at": "2026-11-15T11:11:35.237874+00:00",
+  "generated_at": "2026-11-22T11:39:06.286656+00:00",
   "filter_rules_version": "2026-10-16-v1",
-  "count": 66,
+  "count": 67,
   "excluded_count": 3,
   "category_counts": {
     "book": 17,
@@ -12,7 +12,7 @@
     "preprint": 5,
     "data": 4,
     "conference": 9,
-    "other": 4
+    "other": 5
   },
   "categories": {
     "journal": "Journal Articles",
@@ -1194,6 +1194,24 @@
       "scholar_citations": 0,
       "scholar_cited_by_url": null,
       "citation_id": "cvEv8M4AAAAJ:TFP_iSt0sucC",
+      "source": "Google Scholar",
+      "category": "other",
+      "category_label": "Other Scholarly Works"
+    },
+    {
+      "title": "Interpreting the locals’ perception of a sense of place and well-being associated with cultural heritage in the old town of Bhubaneswar, India",
+      "authors": [
+        "N MUKHOPADHYAY, SP BHARULE, J SEN"
+      ],
+      "year": "",
+      "venue": null,
+      "type": "scholar-record",
+      "doi": null,
+      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=cvEv8M4AAAAJ&pagesize=100&sortby=pubdate&citation_for_view=cvEv8M4AAAAJ:BqipwSGYUEgC",
+      "scholar_url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=cvEv8M4AAAAJ&pagesize=100&sortby=pubdate&citation_for_view=cvEv8M4AAAAJ:BqipwSGYUEgC",
+      "scholar_citations": 0,
+      "scholar_cited_by_url": null,
+      "citation_id": "cvEv8M4AAAAJ:BqipwSGYUEgC",
       "source": "Google Scholar",
       "category": "other",
       "category_label": "Other Scholarly Works"
