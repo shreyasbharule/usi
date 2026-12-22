@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>USI website checks</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:72rem;font:1rem/1.5 system-ui;color:#002147}
+iframe{border:0;height:800px;display:block;margin:auto}
+.preview{overflow:auto;border:1px solid #cedbe8;border-radius:12px}
+li{color:#006458}.fail{color:#a52c1d}select{padding:6px;font:inherit}
+</style>
+</head>
+<body>
+<a href="../">USI homepage</a>
+<h1>Website checks</h1>
+<p role="status">Testing the homepage…</p>
+<ul></ul>
+<p><label>Preview width <select disabled></select></label></p>
+<div class="preview"><iframe title="USI homepage preview" width="390"></iframe></div>
+<script>
+const frame = document.querySelector('iframe');
+const widths = [320, 360, 390, 430, 700, 768, 900, 1024, 1440];
+const select = document.querySelector('select');
+for (const width of widths) select.add(new Option(width + ' px', width));
+select.value = '390';
+select.onchange = () => { frame.width = select.value; };
+let failures = 0;
+function check(pass, label) {
+  const item = document.createElement('li');
+  item.textContent = (pass ? 'Pass — ' : 'Fail — ') + label;
+  if (!pass) { item.className = 'fail'; failures++; }
+  document.querySelector('ul').append(item);
+}
+async function run() {
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  frame.src = '../';
+  const data = await (await fetch('../publications.json', {cache:'no-store'})).json();
+  await loaded;
+  const doc = frame.contentDocument;
+  const one = selector => doc.querySelector(selector);
+  const all = selector => Array.from(doc.querySelectorAll(selector));
+  for (let i = 0; i < 100 && !one('#publication-count')?.textContent; i++) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  await doc.fonts.ready;
+  check(one('.hero-logo')?.naturalWidth > 0, 'The homepage logo loads');
+  check(all('a[href^="#"]').every(a => doc.getElementById(a.hash.slice(1))), 'Internal links have targets');
+  check(!/placeholder|supply:/i.test(doc.body.textContent) && all('.study-link').length === 3 &&
+    all('.study-link').every(a => data.publications.some(p => p.url === a.href)), 'Three featured studies link to published records');
+  check(one('#metric-pubs')?.textContent === String(data.publications.length), 'The publication count matches the feed');
+  const toggle = one('#toggle-publications');
+  const filters = all('[data-pub-filter]');
+  check(filters.length === Object.keys(data.category_counts).length + 1, 'Every publication category has a filter');
+  for (const button of filters) {
+    button.click();
+    const cat = button.dataset.pubFilter;
+    const expected = data.publications.filter(p => cat === 'all' || p.category === cat);
+    const preview = all('.pub').length === Math.min(8, expected.length);
+    if (!toggle.hidden) toggle.click();
+    const rows = all('.pub');
+    const complete = rows.length === expected.length && rows.every((row, i) => {
+      const p = expected[i];
+      const href = p.url || (p.doi && 'https://doi.org/' + p.doi) || p.scholar_url;
+      return row.dataset.type === p.category && (!href || row.querySelector('a')?.getAttribute('href') === href);
+    });
+    if (!toggle.hidden) toggle.click();
+    check(preview && complete && all('.pub').length === Math.min(8, expected.length),
+          button.textContent + ' (' + rows.length + ' records)');
+  }
+  filters[0].click();
+  if (!toggle.hidden) toggle.click();
+  check(!/&(?:amp|quot|lt|gt|#\d+);/.test(one('.pubs').textContent),'Publication text has no leaked HTML entities');
+  for (const button of all('[data-filter]')) {
+    button.click();
+    const wanted = button.dataset.filter;
+    check(all('.archive-card').every(card => !card.hidden === (wanted === 'all' || card.dataset.category.split(' ').includes(wanted))),
+          'Research archive — ' + button.textContent);
+  }
+  one('[data-filter="all"]').click();
+  const members = all('details.member');
+  for (const item of members) item.querySelector('summary').click();
+  check(members.length === 3 && members.every(item => item.open), 'Member sections open');
+  for (const width of widths) {
+    frame.width = width;
+    const root = doc.documentElement;
+    const size = root.clientWidth;
+    const overflow = all('.section-head h2,.workflow,.pub,.pub-toolbar,.archive-toolbar,.matrix-wrap,.member-body,.hero-grid,.nav,.metric,.connect-grid')
+      .find(node => node.scrollWidth > node.clientWidth + 1);
+    const fits = Math.abs(size - width) < 30 && root.scrollWidth <= size + 1 && !overflow;
+    check(fits, width + ' px layout' + (fits ? '' : ' — ' + (overflow?.className || 'page') + ' exceeds ' + size + ' px'));
+  }
+  frame.width = 390;
+  const menu = one('.menubtn');
+  menu.click();
+  const opened = one('.navlinks').offsetWidth > 0 && menu.getAttribute('aria-expanded') === 'true';
+  menu.click();
+  check(opened && !one('.navlinks').offsetWidth, 'Mobile navigation opens and closes');
+  for (const item of members) item.open = false;
+  filters[0].click();
+  select.disabled = false;
+}
+run().catch(error => check(false, error.message)).finally(() => {
+  document.querySelector('[role=status]').textContent = failures ? failures + ' checks failed' : 'All checks passed';
+});
+</script>
+</body>
+</html>

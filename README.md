@@ -5,7 +5,9 @@
 The publications section is data-driven.
 
 - **Identity/source list:** ORCID `0000-0002-9507-1279`
-- **Canonical metadata enrichment:** Crossref for works that have a DOI\n- **Citation and coverage enrichment:** Google Scholar via SerpApi (`cvEv8M4AAAAJ`)\n- **Secret required:** `SERPAPI_KEY` in GitHub Actions repository secrets
+- **Canonical metadata enrichment:** Crossref for works that have a DOI
+- **Citation and coverage enrichment:** Google Scholar via SerpApi (`cvEv8M4AAAAJ`)
+- **Secret required:** `SERPAPI_KEY` in GitHub Actions repository secrets
 - **Generated file:** `publications.json`
 - **Updater:** `scripts/update_publications.py`
 - **Automation:** `.github/workflows/update-publications.yml`
@@ -17,7 +19,7 @@ The publications section is data-driven.
 2. DOI-bearing works are enriched with Crossref metadata.
 3. The script writes `publications.json`.
 4. The workflow commits the JSON only if it changed.
-5. `index.html` loads the JSON in the browser and renders the newest records.
+5. `index.html` loads the JSON in the browser and shows the latest eight records in the selected category. The Show all button expands the full selection.
 6. If the JSON cannot be loaded, the embedded publication cards remain visible as a fallback.
 
 ### Run locally
@@ -33,10 +35,11 @@ Open `http://localhost:8000/`.
 
 Use the repository `main` branch and root folder as the Pages source. The workflow requires repository Actions to be enabled and the `GITHUB_TOKEN` to have permission to write repository contents.
 
-## USI v2 visual portfolio
+## Site checks
 
-The homepage uses labelled visual placeholders for maps, charts, flowcharts, field photographs and analytical outputs. Replace placeholder blocks in `index.html` as project visuals become available. The visual system uses semantic accents: cyan for data/intelligence, amber for planning/policy and violet for design/human-scale work.
+Open [the browser checks](https://shreyasbharule.github.io/usi/tests/site.html) or visit `/tests/site.html` on the local server. The checks compare the publication list and all category filters with the current feed, exercise the navigation and member panels, and check for horizontal overflow from 320 to 1440 pixels. Use the width selector for a visual inspection.
 
+The three featured illustrations are decorative SVGs. Each links to the corresponding paper. They do not represent measured geographic or travel data.
 
 ## Publication filtering and categories
 
