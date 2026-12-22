@@ -35,7 +35,8 @@ function check(pass, label) {
 }
 async function run() {
   const loaded = new Promise(resolve => frame.onload = resolve);
-  frame.src = '../';
+  // A fresh URL avoids reusing the previous deployment from the iframe cache.
+  frame.src = '../?check=' + Date.now();
   const data = await (await fetch('../publications.json', {cache:'no-store'})).json();
   await loaded;
   const doc = frame.contentDocument;
@@ -45,6 +46,11 @@ async function run() {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   await doc.fonts.ready;
+  const rules = Array.from(doc.styleSheets[0].cssRules);
+  check(rules.some(rule => rule.conditionText?.includes('prefers-reduced-motion') &&
+        rule.cssText.includes('scroll-behavior: auto')), 'Reduced-motion rule is parsed');
+  check(frame.contentWindow.getComputedStyle(one('.pub-toolbar')).flexWrap === 'wrap',
+        'Publication filters can wrap onto multiple lines');
   check(one('.hero-logo')?.naturalWidth > 0, 'The homepage logo loads');
   check(all('a[href^="#"]').every(a => doc.getElementById(a.hash.slice(1))), 'Internal links have targets');
   check(!/placeholder|supply:/i.test(doc.body.textContent) && all('.study-link').length === 3 &&
